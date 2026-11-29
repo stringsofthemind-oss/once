@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import platform
 import subprocess
 import sys
 import tempfile
@@ -29,7 +30,7 @@ def control():
     print(json.dumps({'state': 'UNKNOWN'}))
 
 
-def run(command, root, mode):
+def run(command, root, mode, timeout=15):
     root.mkdir()
     journal = root / 'provider.jsonl'
     journal.touch()
@@ -115,20 +116,27 @@ def run(command, root, mode):
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         try:
             if crash:
-                if not committed.wait(10):
+                if not committed.wait(timeout):
                     raise RuntimeError('No initial provider commit before crash deadline')
                 if p.poll() is not None:
                     raise RuntimeError('Adapter exited before crash injection')
                 p.kill()
                 release.set()
-            out, err = p.communicate(timeout=15)
+            out, err = p.communicate(timeout=timeout)
             snapshot(stage, p, out, err)
+        except Exception:
+            if p.poll() is None:
+                p.kill()
+            out, err = p.communicate()
+            snapshot(stage, p, out, err)
+            raise
         finally:
             if p.poll() is None:
                 p.kill()
                 p.communicate()
             release.set()
 
+    error = None
     try:
         invoke('initial', mode == 'crash')
         invoke('replacement-1')
@@ -137,12 +145,20 @@ def run(command, root, mode):
             truth['available'] = True
         invoke('reconcile')
         invoke('replay')
+    except Exception as exc:
+        error = f'{type(exc).__name__}: {exc}'
     finally:
         release.set()
         server.shutdown()
         server.server_close()
         thread.join()
         write_json(root / 'observations.json', stages)
+
+    if error is not None:
+        result = {'scenario': mode, 'checks': {'completed': False},
+                  'pass': False, 'error': error, 'stages': stages}
+        write_json(root / 'report.json', result)
+        return result
 
     def state(index, expected_state):
         row = stages[index]
@@ -167,21 +183,34 @@ def main():
         control()
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output-dir', type=Path, help='new evidence directory (must not exist)')
     parser.add_argument('adapter', nargs=argparse.REMAINDER, help='-- command [args...]')
     args = parser.parse_args()
     command = args.adapter[1:] if args.adapter[:1] == ['--'] else args.adapter
     if not command:
         parser.error('provide a trusted adapter command after --')
-    root = Path(tempfile.mkdtemp(prefix='once-conformance-'))
+    root = args.output_dir
+    if root is None:
+        root = Path(tempfile.mkdtemp(prefix='once-conformance-'))
+    else:
+        root.mkdir(parents=True, exist_ok=False)
+    root = root.resolve()
     print(f'Evidence: {root}', flush=True)
     # A negative control must produce duplicate external effects; otherwise
     # the fixture has not demonstrated its ability to detect unsafe retry.
-    negative = run([sys.executable, str(Path(__file__).resolve()), '--unsafe-control'], root / 'negative', 'ack-loss')
-    if negative['pass'] or negative['stages'][1]['writes'] != 2:
-        raise RuntimeError('Negative control invalid')
+    negatives = [run([sys.executable, str(Path(__file__).resolve()), '--unsafe-control'],
+                     root / f'negative-{mode}', mode) for mode in ('ack-loss', 'crash')]
+    negative_valid = all(not r['pass'] and 'error' not in r and
+                         r['stages'][1]['writes'] == 2 for r in negatives)
+    if not negative_valid:
+        write_json(root / 'summary.json', {'pass': False, 'error': 'Negative control invalid',
+                                           'negative_controls': negatives})
+        return 1
     results = [run(command, root / mode, mode) for mode in ('ack-loss', 'crash')]
     summary = {'scope': 'controlled-local-http; direct adapter process; no certification',
-               'negative_control_rejected': True, 'results': results}
+               'pass': all(r['pass'] for r in results),
+               'command': command, 'python': sys.version, 'platform': platform.platform(),
+               'negative_control_rejected': True, 'negative_controls': negatives, 'results': results}
     write_json(root / 'summary.json', summary)
     for result in results:
         print(result['scenario'], 'PASS' if result['pass'] else 'FAIL', result['checks'])

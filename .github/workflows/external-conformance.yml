@@ -1,0 +1,55 @@
+name: External execution conformance
+
+on:
+  pull_request:
+    paths:
+      - 'conformance/**'
+      - 'sdk/typescript/**'
+      - '.github/workflows/external-conformance.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'conformance/**'
+      - 'sdk/typescript/**'
+      - '.github/workflows/external-conformance.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  controlled-http:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: sdk/typescript/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: sdk/typescript
+      - run: npm run build
+        working-directory: sdk/typescript
+      - name: Reject unsafe and broken adapters
+        run: python -m unittest discover -s conformance -p 'test_*.py' -v
+      - name: Serial reference control
+        run: python conformance/hostile_ack.py --output-dir evidence/reference -- python conformance/reference_adapter.py
+      - name: Actual Once SDK boundary
+        run: python conformance/hostile_ack.py --output-dir evidence/once-sdk -- node conformance/once_adapter.mjs
+      - name: Preserve provider journals and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-conformance-${{ matrix.os }}
+          path: evidence/
+          if-no-files-found: warn

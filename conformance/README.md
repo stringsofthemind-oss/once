@@ -10,7 +10,26 @@ Python 3.10+; standard library only. From the repository root:
 python conformance/hostile_ack.py -- python conformance/reference_adapter.py
 ```
 
-The minimal reference adapter is a fixture, not production code. The runner first rejects its built-in unsafe negative control, then runs acknowledgement loss and forced process termination. A failed candidate returns nonzero. A runner exception is not a pass. The printed temporary directory contains provider.jsonl, observations.json, report.json and a top-level summary.json when both scenarios finish.
+The minimal reference adapter is a fixture, not production code. The runner first rejects its built-in unsafe negative control in **both** modes, then runs acknowledgement loss and forced process termination against the candidate. A failed candidate returns nonzero. Adapter startup, timeout and execution errors produce failed reports, never PASS. The printed evidence directory contains provider.jsonl, observations.json, report.json and a top-level summary.json, including partial observations when candidate execution fails. Filesystem failures may prevent evidence from being saved and still exit nonzero.
+
+Choose a new evidence location with `--output-dir path` before `--`; an existing directory is rejected so earlier evidence cannot be overwritten.
+
+## Run the actual Once SDK boundary
+
+The neutral runner remains Python-only. This optional adapter exercises `wrapTool` and its durable SQLite authority, rather than implementing protection in adapter code. Build the checkout SDK first (Node 24.15+):
+
+```sh
+npm ci --prefix sdk/typescript --ignore-scripts --no-audit --no-fund
+npm run build --prefix sdk/typescript
+python conformance/hostile_ack.py --output-dir evidence/once-sdk -- node conformance/once_adapter.mjs
+python -m unittest discover -s conformance -p 'test_*.py' -v
+```
+
+The adapter binds the complete effect and loopback provider origin, reconciles only a unique exact provider match, and never branches on the runner's attempt label. It uses a one-second fixture lease and waits briefly on native IN_FLIGHT before returning native UNKNOWN or CONFIRMED. This exercises abandoned-claim recovery; it does not test competing live workers or recommend production lease tuning. Each invocation uses the same SDK SQLite path. The retained `adapter-state` directory contains the canonical SDK records for inspection.
+
+For a packed or published consumer, copy `once_adapter.mjs` into a fresh directory, install the exact package there, and pass `@once-agent/sdk` as its final argument. Module resolution then uses that consumer's installation; it cannot silently fall back to the source build. Record package version and integrity separately alongside the runner's command/runtime metadata.
+
+`external-conformance.yml` runs the harness regressions, serial reference and source SDK adapter on Windows and Linux, retaining provider evidence. Existing general SDK CI success alone does not establish that this benchmark ran. Source, packed and published SDK results remain maintainer-run fixture evidence, not independent adoption or an external-framework result.
 
 ## Integrate a real execution path
 
