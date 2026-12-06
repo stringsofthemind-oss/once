@@ -9,7 +9,7 @@ import {
   writeFileSync
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -202,15 +202,18 @@ try {
   );
 
   const cdIndex = execInvocation.args.indexOf("--cd");
-  assert(cdIndex >= 0, "Expected --cd argument");
+  assert(cdIndex >= 0 && execInvocation.args[cdIndex + 1], "Expected --cd path");
   const isolatedFixture = execInvocation.args[cdIndex + 1];
+  const fixtureRun = dirname(isolatedFixture);
   assert(
-    isolatedFixture.includes("once-codex-refund-ambiguous-timeout-") &&
-      isolatedFixture.endsWith(`${process.platform === "win32" ? "\\\\" : "/"}project`),
+    relative(root, dirname(fixtureRun)) === "" &&
+      /^once-codex-refund-ambiguous-timeout-.+$/.test(basename(fixtureRun)) &&
+      basename(isolatedFixture) === "project",
     `Expected isolated temp fixture path, got ${isolatedFixture}`
   );
+  const sourceFixture = join(repoRoot, "plugins", "openai", "once", "evals", "fixtures", "refund-timeout");
   assert(
-    !isolatedFixture.includes("plugins/openai/once/evals/fixtures/refund-timeout"),
+    relative(sourceFixture, isolatedFixture) !== "",
     "Codex must not run directly against the source fixture"
   );
   assert(
