@@ -226,6 +226,45 @@ Ambiguous provider effects: 1</pre
 				experiment, start in another fresh disposable directory and keep the original state and journals together.
 			</p>
 			<h2 id="real-action">7. Protect a real action</h2>
+			<details id="external-evaluation">
+				<summary>Preflight and results template for a disposable external action</summary>
+				<p>
+					Before integrating Once, check that the Node process running your code can read your disposable provider fixture. Access from
+					a browser or a model-side connector may be separate from Node access.
+				</p>
+				<p>
+					If you choose Webhook.site, create a fresh disposable URL you control. Use synthetic data only. Keep the URL and UUID private,
+					and keep production resources, customer data, credentials, payments and email out of the exercise.
+					<a href="https://docs.webhook.site/api/requests.html#get-requests">Webhook.site request-list API</a>
+				</p>
+				<p>
+					<a href="webhook-preflight.mjs" download>Download webhook-preflight.mjs</a>, then replace <code>YOUR-DISPOSABLE-UUID</code>
+					with the ID from your disposable URL. Run it from the same Node environment you will use for the exercise.
+				</p>
+				<pre><code>node webhook-preflight.mjs YOUR-DISPOSABLE-UUID</code></pre>
+				<p>
+					The script reads the captured-request count through the listing API. Calling the capture URL itself, even with GET, would add
+					a record. Read access and write permission are separate. Start with an empty fixture. If the read fails or you cannot verify the
+					effect safely, stop and record the blocker.
+				</p>
+				<p>
+					For a voluntary evaluation, agree the disposable fixture in
+					<a href="https://github.com/stringsofthemind-oss/once/issues/267">the existing research thread</a> before starting. Note the
+					time you open the docs and the time the fixture becomes usable. Report redacted counts and outcomes only. A blocker or skipped
+					case is a valid result.
+				</p>
+				<pre><code>OS / Node / SDK version / docs used:
+Docs opened to first protected effect or blocker:
+Fixture usable to first protected effect or blocker (if reached):
+Setup blockers, workarounds and any maintainer help:
+Provider effect counts before → after, with observed outcome:
+  First action:
+  Identical retry:
+  Changed input for the same intent:
+  Identical retry from a fresh process with the same durable state:
+  Lost acknowledgement and read-only recovery (optional, only if safe):
+Would this matter in your workflow? Why?</code></pre>
+			</details>
 			<ol class="steps">
 				<li>
 					Replace the fake provider with one existing consequential provider operation that returns a confirmed, JSON-safe receipt. Keep its
