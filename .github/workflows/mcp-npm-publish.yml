@@ -65,7 +65,7 @@ jobs:
           path: ${{ runner.temp }}/mcp-reviewed/
           if-no-files-found: error
   publish:
-    if: github.ref == 'refs/heads/main' && inputs.publish == true
+    if: github.ref == 'refs/heads/main' && inputs.stage == true
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
