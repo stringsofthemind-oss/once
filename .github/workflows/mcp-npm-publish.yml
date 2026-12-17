@@ -10,8 +10,8 @@ on:
         description: Exact reviewed MCP version
         required: true
         type: string
-      publish:
-        description: Publish exact reviewed artifact to npm (otherwise dry validation)
+      stage:
+        description: Stage exact reviewed artifact for human approval (otherwise dry validation)
         type: boolean
         default: false
 permissions:
@@ -84,7 +84,9 @@ jobs:
         with:
           name: mcp-reviewed-package
           path: ${{ runner.temp }}/mcp-reviewed
-      - name: Recheck artifact and publish through npm trusted publisher
+      - name: Install pinned staged-publishing CLI
+        run: npm install --global npm@11.15.0 --ignore-scripts
+      - name: Recheck artifact and stage through npm trusted publisher
         env:
           EXPECTED_SHA: ${{ inputs.release_sha }}
           EXPECTED_VERSION: ${{ inputs.version }}
@@ -94,8 +96,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           node scripts/check-mcp-release-candidate.mjs "$RUNNER_TEMP/mcp-reviewed"
           node scripts/check-mcp-release-candidate.mjs --registry-before
-          npm publish "$RUNNER_TEMP/mcp-reviewed/once-agent-mcp-$EXPECTED_VERSION.tgz" --access public --provenance --registry=https://registry.npmjs.org/
-      - name: Independently verify registry integrity and provenance metadata
-        env:
-          EXPECTED_VERSION: ${{ inputs.version }}
-        run: node scripts/check-mcp-release-candidate.mjs --registry-after
+          npm stage publish "$RUNNER_TEMP/mcp-reviewed/once-agent-mcp-$EXPECTED_VERSION.tgz" --access public --provenance --registry=https://registry.npmjs.org/
+      - name: Record approval requirement
+        run: echo 'Staged only. Maintainer approval and independent registry verification are required before recording publication.' >> "$GITHUB_STEP_SUMMARY"
