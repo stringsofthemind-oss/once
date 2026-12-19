@@ -30,12 +30,29 @@ Natural Placement: `wrapTool` replaces a host-owned async callback. You explicit
 ```js
 import { wrapTool } from "@once-agent/sdk";
 const safeRefund = wrapTool(refundCustomer, {
-  operationId: x => `${x.tenantId}:refund:${x.refundIntentId}`,
-  effect: x => ({ tool: "payments:reviewed-account:refund", args: x }),
+  operationId: ({ tenantId, refundIntentId }) => {
+    for (const id of [tenantId, refundIntentId]) {
+      if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
+        throw new TypeError("Expected stable tenant and refund intent IDs");
+    }
+    return tenantId + ":refund:" + refundIntentId;
+  },
+  effect: ({ tenantId, refundIntentId, chargeId, amountMinor, currency }) => {
+    if (typeof chargeId !== "string" || !chargeId.trim() ||
+        !Number.isSafeInteger(amountMinor) || amountMinor <= 0 ||
+        typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency))
+      throw new TypeError("Invalid charge, amount or currency");
+    return {
+      tool: "payments:reviewed-account:refund",
+      args: { tenantId, refundIntentId, chargeId, amountMinor, currency },
+    };
+  },
   statePath: "./durable/operations.sqlite",
   reconcile: lookupAuthoritativeRefund,
 });
 ```
+
+This example assumes one fixed account and exactly five refund fields. The callback receives only these frozen fields. Keep trace IDs outside them and credentials in the provider client. Adapt validation and binding together before first use. **Existing integrations** must preserve their original identity and effect mapping for outstanding intents. Changing the mapping can cause conflicts or lose replay protection.
 
 The callback and lookup are your reviewed provider functions. Inspect every argument, bind full account/tenant authority and all effect-bearing fields, and exclude Authorization credentials. Route every write through the wrapper. Internal callback retries remain outside the boundary. The lookup returns `{status: "CONFIRMED", result}` only from authoritative provider truth, otherwise `{status: "UNKNOWN"}`. If unsupported, omit reconciliation and UNKNOWN remains blocked.
 

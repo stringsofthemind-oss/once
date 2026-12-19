@@ -30,4 +30,5 @@ assert.match(run(['first-action.mjs', 'restart']), /RESTART REPLAY: TICKET-1\nPr
 assert.match(run(['first-action.mjs', 'unknown']), /UNKNOWN: retry blocked\nAmbiguous provider effects: 1/);
 assert.match(run(['first-action.mjs', 'reconcile']), /RECONCILED: TICKET-LOST\nAmbiguous provider effects: 1/);
 assert.match(run(['first-action.mjs', 'unknown']), /REPLAY: already reconciled TICKET-LOST\nAmbiguous provider effects: 1/);
+run(['scripts/check-refund-example.mjs', consumer], path.resolve(root, '../..'));
 console.log(`PASS packed FIRST 10 CLI and ticket quickstart; consumer evidence: ${consumer}`);
