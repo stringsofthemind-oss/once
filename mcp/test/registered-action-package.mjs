@@ -29,6 +29,10 @@ try {
   const mcp = readPackage('@once-agent/mcp');
   assert.equal(sdk.version, '0.1.25'); assert.equal(mcp.dependencies['@once-agent/sdk'], '0.1.25');
   assert.equal(mcp.exports['./github-issue'], undefined);
+  for (const file of ['README.md', 'COMPATIBILITY.md']) {
+    const installed = readFileSync(path.join(consumer, 'node_modules', '@once-agent', 'mcp', file));
+    assert.deepEqual(installed, readFileSync(path.join(root, file)), `Packed ${file} must match its source.`);
+  }
   const privateImport = spawnSync(process.execPath, ['--input-type=module', '-e', "import('@once-agent/mcp/dist/github-issue.js')"], { cwd: consumer, encoding: 'utf8', windowsHide: true });
   assert.notEqual(privateImport.status, 0, 'Private GitHub adapter must be unavailable to a public consumer.');
   cpSync(path.join(root, 'test'), path.join(consumer, 'test'), { recursive: true });

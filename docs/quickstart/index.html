@@ -133,13 +133,21 @@ if (mode === &quot;verify&quot;) {
     } : {}),
   });
   if (mode === &quot;unknown&quot;) {
-    await assert.rejects(lost(lostInput));
-    await assert.rejects(lost(lostInput), { code: &quot;UNKNOWN&quot; });
+    const [priorEffect] = rows(&quot;ambiguous&quot;);
+    if (!priorEffect) await assert.rejects(lost(lostInput));
+    const outcome = await lost(lostInput).then(result =&gt; {
+      assert.ok(priorEffect, &quot;A newly lost acknowledgement must leave the outcome UNKNOWN.&quot;);
+      assert.deepEqual(result, priorEffect);
+      return &quot;REPLAY: already reconciled TICKET-LOST&quot;;
+    }, error =&gt; {
+      assert.equal(error.code, &quot;UNKNOWN&quot;);
+      return &quot;UNKNOWN: retry blocked&quot;;
+    });
     assert.equal(rows(&quot;ambiguous&quot;).length, 1);
-    console.log(&quot;UNKNOWN: retry blocked\nAmbiguous provider effects: 1&quot;);
+    console.log(`${outcome}\nAmbiguous provider effects: 1`);
   } else {
     assert.equal(rows(&quot;ambiguous&quot;).length, 1, &quot;Run unknown first.&quot;);
-    assert.equal((await lost(lostInput)).number, &quot;TICKET-LOST&quot;);
+    assert.deepEqual(await lost(lostInput), rows(&quot;ambiguous&quot;)[0]);
     assert.equal(rows(&quot;ambiguous&quot;).length, 1);
     console.log(&quot;RECONCILED: TICKET-LOST\nAmbiguous provider effects: 1&quot;);
   }
@@ -221,9 +229,8 @@ Ambiguous provider effects: 1</pre
 				ambiguous write on ABSENT.
 			</p>
 			<p>
-				You can repeat steps 3 and 4 with the same state to verify replay. Step 5 shows UNKNOWN before step 6 reconciles that action;
-				after reconciliation, its result is confirmed, so step 5 no longer produces the expected UNKNOWN output. To repeat the whole
-				experiment, start in another fresh disposable directory and keep the original state and journals together.
+				Repeat step 5 after step 6 to see <code>REPLAY: already reconciled TICKET-LOST</code>. The provider journal still holds one
+				receipt. To observe UNKNOWN again, start the exercise in a fresh disposable directory and keep the original state and journals together.
 			</p>
 			<h2 id="real-action">7. Protect a real action</h2>
 			<details id="external-evaluation">

@@ -21,7 +21,11 @@ test('public compatibility distinguishes helper Node engines from local SQLite m
   assert.match(matrix,/registered local-test order action[^\n]*\| 24\.15 \|/);
   assert.match(matrix,/Private experimental adapter\/host[^\n]*Excluded from public npm[^\n]*24\.15/);
   assert.ok(json('mcp/package.json').files.includes('COMPATIBILITY.md'));
-  assert.doesNotMatch(read('mcp/README.md'),/Default helper\/proxy mode supports Node 20|controls are source-only/);
+  const readme=read('mcp/README.md');
+  assert.doesNotMatch(readme,/Default helper\/proxy mode supports Node 20|controls are source-only/);
+  const publishedMcp=json('docs/published-versions.json').mcp;
+  assert.ok(readme.includes(`@once-agent/mcp@${publishedMcp} proxy`), 'The proxy example must use the published MCP version.');
+  assert.ok(matrix.includes(`| Default MCP helper | Published ${publishedMcp} |`), 'The compatibility matrix must show the published MCP version.');
   assert.doesNotMatch(read('mcp/REGISTERED_ACTION.md'),/branch's package version still says|eventual release/);
 });
 test('continuity warning distinguishes preserved path from preserved authority',()=>{

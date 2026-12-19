@@ -29,7 +29,7 @@ const protectedSend = wrapTool(sendMessage, {
 });
 ```
 
-The callback receives frozen `effect.args`; bind fixed account authority and every consequential argument. Identity and complete semantics remain application-owned. `UNKNOWN` never triggers another execution. Internal callback retries and model-side connectors without host execution control are outside this boundary. Requires Node 24.15+ and one durable local state file. See [two execution surfaces](../../examples/natural-placement/README.md) and [design](../../docs/OPERATION_NATURAL_PLACEMENT.md). Introduced in SDK 0.1.24.
+The callback receives frozen `effect.args`; bind fixed account authority and every consequential argument. Identity and complete semantics remain application-owned. `UNKNOWN` never triggers another execution. Internal callback retries and model-side connectors without host execution control are outside this boundary. Requires Node 24.15+ and one durable local state file. See [two execution surfaces](https://github.com/stringsofthemind-oss/once/blob/main/examples/natural-placement/README.md) and the [design](https://github.com/stringsofthemind-oss/once/blob/main/docs/OPERATION_NATURAL_PLACEMENT.md). Introduced in SDK 0.1.24.
 
 ## Explicit connected-tool calls
 
@@ -60,7 +60,7 @@ permits redispatch. The host must bind account identity, use the supplied frozen
 effect snapshot, normalize tool errors, and prevent duplicate internal retries.
 Keep all effect-bearing inputs in `effect.args`; transport metadata may be supplied
 separately as `metadata`. This requires one preserved local authority across retries.
-Full source contract: [PROTECT_TOOL_CALL.md](../../docs/PROTECT_TOOL_CALL.md).
+See the [connected-tool protection contract](https://github.com/stringsofthemind-oss/once/blob/main/docs/PROTECT_TOOL_CALL.md).
 
 > **Automatic Connect (introduced in 0.1.12):** the current SDK includes the
 > `@once-agent/sdk/connect` public surface for automatic tool classification,
