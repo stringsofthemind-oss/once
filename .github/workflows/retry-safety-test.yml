@@ -1,0 +1,32 @@
+name: Retry Safety Test pilot
+
+on:
+  pull_request:
+    paths:
+      - "examples/retry-safety-test/**"
+      - ".github/workflows/retry-safety-test.yml"
+  push:
+    branches: [main]
+    paths:
+      - "examples/retry-safety-test/**"
+      - ".github/workflows/retry-safety-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: examples/retry-safety-test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.15.0'
+      - run: npm ci --ignore-scripts
+      - run: npm test
