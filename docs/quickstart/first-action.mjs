@@ -55,13 +55,21 @@ if (mode === "verify") {
     } : {}),
   });
   if (mode === "unknown") {
-    await assert.rejects(lost(lostInput));
-    await assert.rejects(lost(lostInput), { code: "UNKNOWN" });
+    const [priorEffect] = rows("ambiguous");
+    if (!priorEffect) await assert.rejects(lost(lostInput));
+    const outcome = await lost(lostInput).then(result => {
+      assert.ok(priorEffect, "A newly lost acknowledgement must leave the outcome UNKNOWN.");
+      assert.deepEqual(result, priorEffect);
+      return "REPLAY: already reconciled TICKET-LOST";
+    }, error => {
+      assert.equal(error.code, "UNKNOWN");
+      return "UNKNOWN: retry blocked";
+    });
     assert.equal(rows("ambiguous").length, 1);
-    console.log("UNKNOWN: retry blocked\nAmbiguous provider effects: 1");
+    console.log(`${outcome}\nAmbiguous provider effects: 1`);
   } else {
     assert.equal(rows("ambiguous").length, 1, "Run unknown first.");
-    assert.equal((await lost(lostInput)).number, "TICKET-LOST");
+    assert.deepEqual(await lost(lostInput), rows("ambiguous")[0]);
     assert.equal(rows("ambiguous").length, 1);
     console.log("RECONCILED: TICKET-LOST\nAmbiguous provider effects: 1");
   }

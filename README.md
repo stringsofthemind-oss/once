@@ -6,11 +6,10 @@ A provider can commit an action before the caller receives its response. Blind r
 
 Node.js **24.15+**. No account, API key, or financial transaction. The proof uses the published SDK and a controlled local HTTP provider with its own effect journal.
 
-From this checkout:
+Run this from any working directory with Node.js and npm:
 
 ```sh
-npm install --no-save --package-lock=false @once-agent/sdk@0.1.25
-node examples/first10/prove.mjs
+npx --yes --package=@once-agent/sdk@0.1.25 once prove
 ```
 
 ```text
@@ -74,7 +73,7 @@ This is a research citation, not a benchmark of Once, independent security certi
 
 ## Find a candidate
 
-SDK 0.1.25 includes read-only `once check [directory]` and `once prove` for the controlled refund fixture. Run `npx --yes --package=@once-agent/sdk@0.1.25 once prove` for the one-command proof. `once doctor` remains the detailed assessment path. Scan and installation do not activate protection; the fixture never executes your code.
+SDK 0.1.25 includes read-only `once check [directory]` for finding candidates. Use `once doctor` for detailed assessment. Scan and installation do not activate protection.
 
 [Website](https://onceexec.com/) · [Quickstart](https://onceexec.com/quickstart/) · [Evidence](https://onceexec.com/evidence/) · [FIRST 10 plan and ledger](docs/FIRST10.md)
 

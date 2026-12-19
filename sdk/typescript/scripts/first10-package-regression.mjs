@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,9 +17,17 @@ const packed = JSON.parse(run([npmCli, 'pack', '--ignore-scripts', '--json', '--
 writeFileSync(path.join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
 run([npmCli, 'install', '--ignore-scripts', '--no-audit', '--no-fund', path.join(consumer, packed.filename)]);
 const cli = path.join(consumer, 'node_modules/@once-agent/sdk/dist/once-cli.js');
+const packagedReadme = readFileSync(path.join(consumer, 'node_modules/@once-agent/sdk/README.md'), 'utf8');
+assert.doesNotMatch(packagedReadme, /\]\(\.\.\//, 'Published SDK documentation must link to guides outside the package by URL.');
 const proof = run([cli, 'prove']);
 assert.match(proof, /UNKNOWN -> CONFIRMED/);
 assert.match(proof, /2 provider writes/);
 writeFileSync(path.join(consumer, 'refund.mjs'), 'export async function refundCustomer(x) { return fetch("https://example.invalid", {method:"POST"}); }');
 assert.match(run([cli, 'check', consumer]), /Potential consequential operation/);
-console.log(`PASS packed FIRST 10 CLI: prove and read-only check; consumer evidence: ${consumer}`);
+copyFileSync(new URL('../../../docs/quickstart/first-action.mjs', import.meta.url), path.join(consumer, 'first-action.mjs'));
+assert.match(run(['first-action.mjs', 'verify']), /CONFLICT: no write dispatched\nProvider effects: 1/);
+assert.match(run(['first-action.mjs', 'restart']), /RESTART REPLAY: TICKET-1\nProvider effects: 1/);
+assert.match(run(['first-action.mjs', 'unknown']), /UNKNOWN: retry blocked\nAmbiguous provider effects: 1/);
+assert.match(run(['first-action.mjs', 'reconcile']), /RECONCILED: TICKET-LOST\nAmbiguous provider effects: 1/);
+assert.match(run(['first-action.mjs', 'unknown']), /REPLAY: already reconciled TICKET-LOST\nAmbiguous provider effects: 1/);
+console.log(`PASS packed FIRST 10 CLI and ticket quickstart; consumer evidence: ${consumer}`);
