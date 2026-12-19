@@ -1,0 +1,15 @@
+{
+  "name": "once-retry-safety-test-example",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "check": "node verify.mjs",
+    "test": "node --test verify.test.mjs"
+  },
+  "dependencies": {
+    "@once-agent/sdk": "0.1.25"
+  }
+}

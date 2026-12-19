@@ -92,6 +92,8 @@ This is a research citation, not a benchmark of Once, independent security certi
 
 SDK 0.1.25 includes read-only `once check [directory]` for finding candidates. Use `once doctor` for detailed assessment. Scan and installation do not activate protection.
 
+Use the [Retry Safety Test pilot](examples/retry-safety-test/README.md) to check whether your retry path records a second effect after a simulated lost reply.
+
 [Website](https://onceexec.com/) · [Quickstart](https://onceexec.com/quickstart/) · [Evidence](https://onceexec.com/evidence/) · [FIRST 10 plan and ledger](docs/FIRST10.md)
 
 ---
