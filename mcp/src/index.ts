@@ -183,7 +183,7 @@ function createServer(): McpServer {
     {
       title: "Assess project for unsafe retry paths",
       description:
-        "Use this first when code performs payments, refunds, payouts, bookings, orders, provisioning, database/API writes, consequential messaging, deployments, MCP writes, or other side effects. Scans the project for likely consequential operations without modifying files.",
+        "Use this first when code performs payments, refunds, payouts, bookings, orders, provisioning, database/API writes, consequential messaging, deployments, MCP writes, or other side effects. Scans the project for likely consequential operations without modifying files. Example: {\"projectPath\":\"./demo\"}",
       inputSchema: z.object({
         projectPath: z
           .string()
@@ -224,7 +224,7 @@ function createServer(): McpServer {
     {
       title: "Explain retry risk for a consequential operation",
       description:
-        "Explain why a specific operation may need Once. Use when an agent or developer is deciding whether a payment, refund, booking, order, provisioning action, database/API mutation, webhook, deployment, MCP write, or other external side effect needs execution-safety protection.",
+        "Explain why a specific operation may need Once. Use when an agent or developer is deciding whether a payment, refund, booking, order, provisioning action, database/API mutation, webhook, deployment, MCP write, or other external side effect needs execution-safety protection. Example: {\"operation\":\"Create a test order\",\"retryScenario\":\"Response lost after commit\"}",
       inputSchema: z.object({
         operation: z
           .string()
@@ -286,9 +286,9 @@ function createServer(): McpServer {
     {
       title: "Preview Once setup",
       description:
-        "Preview how Once would be configured in a project without applying setup. Use after assessing a project and before allowing an agent to install or configure Once.",
+        "Preview how Once would be configured in a project without applying setup. Use after assessing a project and before allowing an agent to install or configure Once. Example: {\"projectPath\":\"./demo\"}",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         runtimeHttpTargetUrl: z
           .string()
           .url()
@@ -324,9 +324,9 @@ function createServer(): McpServer {
     {
       title: "Install and configure Once",
       description:
-        "Apply Once setup to a project. This may install dependencies and modify project files. Call once_plan_setup first, present the plan to the user, and only call this tool after explicit approval.",
+        "Apply Once setup to a project. This may install dependencies and modify project files. Call once_plan_setup first, present the plan to the user, and only call this tool after explicit approval. After explicit approval of the setup plan, example: {\"projectPath\":\"./demo\",\"confirm\":\"SETUP\"}",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         confirm: z
           .literal("SETUP")
           .describe("Explicit confirmation token. Must be exactly SETUP."),
@@ -365,9 +365,9 @@ function createServer(): McpServer {
     {
       title: "Plan Once protection",
       description:
-        "Review candidate operations for Once protection without applying code changes. Use after once_assess_project to understand which call sites are patchable and why.",
+        "Review candidate operations for Once protection without applying code changes. Use after once_assess_project to understand which call sites are patchable and why. Example: {\"projectPath\":\"./demo\"}",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         includeAllConfidenceLevels: z
           .boolean()
           .optional()
@@ -403,9 +403,9 @@ function createServer(): McpServer {
     {
       title: "Apply Once protection",
       description:
-        "Transactionally apply exactly one PATCHABLE Once protection candidate. This modifies source code and creates a backup. Call once_plan_protection first, show the proposed target to the user, and only proceed after explicit approval.",
+        "Transactionally apply exactly one PATCHABLE Once protection candidate. This modifies source code and creates a backup. Call once_plan_protection first, show the proposed target to the user, and only proceed after explicit approval. After explicit approval of the proposed target, example: {\"projectPath\":\"./demo\",\"confirm\":\"APPLY\"}",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         confirm: z
           .literal("APPLY")
           .describe("Explicit confirmation token. Must be exactly APPLY.")
@@ -433,7 +433,7 @@ function createServer(): McpServer {
     {
       title: "Validate local diagnostics and configured Once Cloud connection",
       description:
-        "Run local read-only diagnostics. With ONCE_API_KEY, also request Cloud connection/truth checks. Read cloudVerified explicitly: ok means the requested diagnostics passed, not that Cloud is configured or any provider action is protected. Does not print the API key.",
+        "Run local read-only diagnostics. With ONCE_API_KEY, also request Cloud connection/truth checks. Read cloudVerified explicitly: ok means the requested diagnostics passed, not that Cloud is configured or any provider action is protected. Does not print the API key. Example: {}",
       inputSchema: z.object({}),
       annotations: {
         readOnlyHint: true,
@@ -487,7 +487,7 @@ function createServer(): McpServer {
     {
       title: "Get Once live-proof evidence and claim boundaries",
       description:
-        "Return the current demonstrated Once proof, public evidence links, and safe claim boundaries. Use when deciding whether Once has evidence for duplicate suppression rather than relying on marketing language.",
+        "Return the current demonstrated Once proof, public evidence links, and safe claim boundaries. Use when deciding whether Once has evidence for duplicate suppression rather than relying on marketing language. Example: {}",
       inputSchema: z.object({}),
       annotations: {
         readOnlyHint: true,
