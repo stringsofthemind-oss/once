@@ -41,6 +41,37 @@ try {
     }
   }
 
+  // Validate the public wire schema, not just source declarations.
+  for (const tool of tools) {
+    if (!expectedTools.includes(tool.name)) continue;
+    const description = tool.description ?? "";
+    const example = description.match(/example:\s*(\{[^\n]*\})\s*$/i);
+    if (!example) throw new Error(`Missing usage example: ${tool.name}`);
+    const args = JSON.parse(example[1]);
+    const properties = tool.inputSchema?.properties ?? {};
+    for (const [key, schema] of Object.entries(properties)) {
+      if (typeof schema.description !== "string" || !schema.description.trim()) {
+        throw new Error(`Missing parameter description: ${tool.name}.${key}`);
+      }
+    }
+    for (const key of Object.keys(args)) {
+      if (!Object.hasOwn(properties, key)) throw new Error(`Unknown example parameter: ${tool.name}.${key}`);
+    }
+    for (const key of tool.inputSchema?.required ?? []) {
+      if (!Object.hasOwn(args, key)) throw new Error(`Missing required example parameter: ${tool.name}.${key}`);
+    }
+    const mutating = ["once_setup_project", "once_apply_protection"].includes(tool.name);
+    if (tool.annotations?.readOnlyHint !== !mutating ||
+        tool.annotations?.destructiveHint !== mutating) {
+      throw new Error(`Unexpected safety annotations: ${tool.name}`);
+    }
+    if (mutating && (!/explicit approval/i.test(description) ||
+        args.confirm !== (tool.name === "once_setup_project" ? "SETUP" : "APPLY"))) {
+      throw new Error(`Missing approval boundary: ${tool.name}`);
+    }
+  }
+  console.log("ONCE MCP TOOL METADATA: PASS");
+
   const assessment = await client.callTool({
     name: "once_assess_project",
     arguments: {
