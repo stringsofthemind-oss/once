@@ -288,7 +288,7 @@ function createServer(): McpServer {
       description:
         "Preview how Once would be configured in a project without applying setup. Use after assessing a project and before allowing an agent to install or configure Once.",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         runtimeHttpTargetUrl: z
           .string()
           .url()
@@ -326,7 +326,7 @@ function createServer(): McpServer {
       description:
         "Apply Once setup to a project. This may install dependencies and modify project files. Call once_plan_setup first, present the plan to the user, and only call this tool after explicit approval.",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         confirm: z
           .literal("SETUP")
           .describe("Explicit confirmation token. Must be exactly SETUP."),
@@ -367,7 +367,7 @@ function createServer(): McpServer {
       description:
         "Review candidate operations for Once protection without applying code changes. Use after once_assess_project to understand which call sites are patchable and why.",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         includeAllConfidenceLevels: z
           .boolean()
           .optional()
@@ -405,7 +405,7 @@ function createServer(): McpServer {
       description:
         "Transactionally apply exactly one PATCHABLE Once protection candidate. This modifies source code and creates a backup. Call once_plan_protection first, show the proposed target to the user, and only proceed after explicit approval.",
       inputSchema: z.object({
-        projectPath: z.string().optional(),
+        projectPath: z.string().optional().describe("Absolute or relative project directory. Defaults to the MCP server working directory."),
         confirm: z
           .literal("APPLY")
           .describe("Explicit confirmation token. Must be exactly APPLY.")
@@ -452,7 +452,7 @@ function createServer(): McpServer {
         // The SDK is pinned. A zero exit alone must not turn a local-only CLI
         // result into Cloud verification if its behavior changes or falls back.
         const cloudVerified = cloudRun !== null && cloudRun.exitCode === 0 && !cloudRun.timedOut &&
-          ["HOSTED CONNECTION", "✓ Once API reachable", "✓ API key accepted", "✓ Truth endpoint working", "✓ Safety probe passed"]
+          ["HOSTED CONNECTION", "V Once API reachable", "V API key accepted", "V Truth endpoint working", "V Safety probe passed"]
             .every(marker => cloudRun.stdout.includes(marker));
         const ok = local.structuredContent.ok && (!cloudConfigured || cloudVerified);
         const cloudStatus = !cloudConfigured ? "unconfigured" : cloudVerified ? "verified" : "failed";
