@@ -34,6 +34,19 @@ try {
 
   const { tools } = await client.listTools();
   for (const tool of tools) {
+    const example = tool.inputSchema.examples?.[0];
+    if (!example || typeof example !== "object" || Array.isArray(example)) {
+      throw new Error("Missing input example for " + tool.name);
+    }
+    for (const field of tool.inputSchema.required ?? []) {
+      if (!Object.hasOwn(example, field)) throw new Error("Missing example field " + field);
+    }
+    for (const [field, value] of Object.entries(example)) {
+      const property = tool.inputSchema.properties?.[field];
+      if (!property || property.type !== typeof value || ("const" in property && property.const !== value)) {
+        throw new Error("Invalid example field " + tool.name + "." + field);
+      }
+    }
     for (const [name, schema] of Object.entries(tool.inputSchema.properties ?? {})) {
       if (!schema.description?.trim()) {
         throw new Error(`Missing input description for ${tool.name}.${name}`);

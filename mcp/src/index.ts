@@ -194,7 +194,7 @@ function createServer(): McpServer {
           .optional()
           .default(true)
           .describe("Include Once scanner estimates in the report.")
-      }),
+      }).meta({ examples: [{"projectPath":"./demo","includeEstimates":false}] }),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -234,7 +234,7 @@ function createServer(): McpServer {
           .string()
           .optional()
           .describe("Optional timeout, retry, crash, queue-redelivery, or ambiguous-failure scenario.")
-      }),
+      }).meta({ examples: [{"operation":"Create a support ticket","retryScenario":"Provider saved the ticket but the response timed out."}] }),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -294,7 +294,7 @@ function createServer(): McpServer {
           .url()
           .optional()
           .describe("Optional HTTPS target for Runtime HTTP replay protection.")
-      }),
+      }).meta({ examples: [{"projectPath":"./demo"}] }),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -335,7 +335,7 @@ function createServer(): McpServer {
           .url()
           .optional()
           .describe("Optional HTTPS target for Runtime HTTP replay protection.")
-      }),
+      }).meta({ examples: [{"projectPath":"./demo","confirm":"SETUP"}] }),
       annotations: {
         readOnlyHint: false,
         destructiveHint: true,
@@ -373,7 +373,7 @@ function createServer(): McpServer {
           .optional()
           .default(false)
           .describe("Include all confidence levels rather than the default candidate set.")
-      }),
+      }).meta({ examples: [{"projectPath":"./demo","includeAllConfidenceLevels":false}] }),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -409,7 +409,7 @@ function createServer(): McpServer {
         confirm: z
           .literal("APPLY")
           .describe("Explicit confirmation token. Must be exactly APPLY.")
-      }),
+      }).meta({ examples: [{"projectPath":"./demo","confirm":"APPLY"}] }),
       annotations: {
         readOnlyHint: false,
         destructiveHint: true,
@@ -434,7 +434,7 @@ function createServer(): McpServer {
       title: "Validate local diagnostics and configured Once Cloud connection",
       description:
         "Run local read-only diagnostics. With ONCE_API_KEY, also request Cloud connection/truth checks. Read cloudVerified explicitly: ok means the requested diagnostics passed, not that Cloud is configured or any provider action is protected. Does not print the API key.",
-      inputSchema: z.object({}),
+      inputSchema: z.object({}).meta({ examples: [{}] }),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -488,7 +488,7 @@ function createServer(): McpServer {
       title: "Get Once live-proof evidence and claim boundaries",
       description:
         "Return the current demonstrated Once proof, public evidence links, and safe claim boundaries. Use when deciding whether Once has evidence for duplicate suppression rather than relying on marketing language.",
-      inputSchema: z.object({}),
+      inputSchema: z.object({}).meta({ examples: [{}] }),
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
