@@ -56,3 +56,24 @@ second ticket. Prefer durable native keys when they cover the operation.
 ONCE blocks replay here but cannot recover the first receipt without
 authoritative provider evidence. This sequential fixture does not test
 concurrent calls, key expiry, real providers or independent adoption.
+
+## Reproduce or challenge a result
+
+The [interactive replay](../../docs/challenge/index.html) needs an HTTP server.
+From the checkout run `python -m http.server 8080 --bind 127.0.0.1 --directory docs`
+and open http://127.0.0.1:8080/challenge/. The comparison test checks the
+published outcomes against its expectations and real SDK calls.
+
+Three additional SDK tests exercise separate fault boundaries. On a simulated
+pre-commit outage the provider has zero effects, but the caller cannot prove
+absence. UNKNOWN blocks the retry. A second process sees IN_FLIGHT immediately
+after the writer is killed following commit, and while the writer is paused.
+Only the paused writer resumes and supplies a receipt. These tests do not
+establish lease expiry behaviour or eventual recovery after a crash.
+
+Independent replication is welcome even if the result disagrees. In the
+[evaluation thread](https://github.com/stringsofthemind-oss/once/issues/267)
+include the commit, OS, Node version, strategy, observed calls and tickets,
+elapsed setup time, and first confusing step. State whether you tested the
+fixture, supplied your own adapter, or integrated a real workflow. Remove
+secrets, paths, identifiers and personal data. No production access is needed.

@@ -1,0 +1,20 @@
+{
+  "blind": [
+    "unknown",
+    "ticket-2",
+    "ticket-3",
+    "ticket-4"
+  ],
+  "native": [
+    "unknown",
+    "ticket-1",
+    "conflict",
+    "ticket-2"
+  ],
+  "once": [
+    "unknown",
+    "unknown",
+    "conflict",
+    "ticket-2"
+  ]
+}

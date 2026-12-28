@@ -47,6 +47,22 @@ try {
 	page.on('pageerror', (e) => errors.push(e.message));
 	for (const width of [360, 390, 768, 1440]) {
 		await page.setViewportSize({ width, height: 1000 });
+		await page.goto(base + '/challenge/');
+		await page.locator('#next').waitFor({ timeout: 5000 });
+		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+		for (const counts of [[1,1,1],[2,1,1],[3,1,1],[4,2,2]]) {
+		    assert.deepEqual(await page.locator('#cards b').allTextContents(), counts.map(n => n + (n === 1 ? ' ticket' : ' tickets')));
+		    await page.locator('#next').press('Enter');
+		}
+		await page.locator('#steps button').nth(1).click();
+		assert.deepEqual(await page.locator('#cards code').allTextContents(), ['Receipt ticket-2', 'Receipt ticket-1', 'UNKNOWN']);
+		const pending = page.waitForEvent('download', { timeout: 5000 });
+		await page.locator('#download').click();
+		const download = await pending;
+		const report = JSON.parse(readFileSync(await download.path(), 'utf8'));
+		assert.deepEqual(report.trace[3].results.map(row => row.calls), [4,4,2]);
+		await download.delete();
+		await page.screenshot({ path: resolve(artifacts, 'challenge-' + width + '.png'), fullPage: true });
 		await page.goto(base);
 		assert.equal(await page.locator('h1').count(), 1);
 		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}`);

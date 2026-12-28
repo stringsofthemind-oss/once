@@ -7,7 +7,7 @@
   },
   "scripts": {
     "check": "node verify.mjs",
-    "test": "node --test verify.test.mjs compare.test.mjs"
+    "test": "node --test verify.test.mjs compare.test.mjs faults.test.mjs"
   },
   "dependencies": {
     "@once-agent/sdk": "0.1.25"
