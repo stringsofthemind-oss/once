@@ -55,6 +55,8 @@ if (process.argv[2] === '--worker') {
     native: ['unknown', 'ticket-1', 'conflict', 'ticket-2'],
     once: ['unknown', 'unknown', 'conflict', 'ticket-2'],
   };
+  const published = JSON.parse(readFileSync(new URL('../../docs/challenge/outcomes.json', import.meta.url), 'utf8'));
+  assert.deepEqual(published, expected);
   for (const [mode, outcomes] of Object.entries(expected)) {
     test(mode + ': lost reply, replay, changed payload, distinct intent', t => {
       const dir = mkdtempSync(join(tmpdir(), 'once-compare-'));

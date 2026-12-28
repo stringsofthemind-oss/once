@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ONCE Challenge | Can you safely retry a lost reply?</title>
+<meta name="description" content="Replay four ticket requests across blind retries, native provider keys and ONCE. Compare effects with receipts and download the trace.">
+<link rel="canonical" href="https://onceexec.com/challenge/">
+<style>
+*{box-sizing:border-box}body{background:#0b1522;color:#edf6fa;font:17px/1.55 system-ui;margin:0}
+main{max-width:1080px;margin:auto;padding:28px 5% 64px}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+a,.tag{color:#7de4c6}nav strong,.tag{font:700 14px monospace;letter-spacing:.1em}
+h1{font-size:clamp(34px,5vw,60px);line-height:1.07;letter-spacing:-.04em;margin:42px 0 16px}
+p{max-width:72ch;color:#c4d3e2}button{font:inherit;cursor:pointer;color:inherit;border:1px solid #51718a;background:transparent;padding:10px 16px;border-radius:9px}
+button:hover,button[aria-pressed=true]{background:#7de4c6;color:#071d20}button:focus-visible,a:focus-visible{outline:3px solid #fbc467;outline-offset:4px}
+#steps{display:flex;gap:8px;flex-wrap:wrap;margin:32px 0 20px}h2,h3{line-height:1.2;margin:8px 0}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+article{background:#14263a;border:1px solid #31485f;border-radius:16px;padding:20px}article b{display:block;font-size:40px;margin:14px 0 0}article span{display:block;color:#afc9db}article code{display:block;color:#7de4c6;margin:16px 0 0}
+.bad{color:#fbc467}footer{margin-top:36px;border-top:1px solid #31485f;padding-top:20px;font-size:15px}
+@media(max-width:700px){#cards{grid-template-columns:1fr}article{padding:14px}article b{font-size:26px;margin:6px 0}article code{margin:6px 0}button{font-size:15px}}
+</style></head>
+<body><main>
+<nav><strong>ONCE / CHALLENGE</strong><a href="/research/">Research</a></nav>
+<h1>The ticket was created.<br>The reply never arrived.</h1>
+<p>Should the agent try again? Replay four requests and compare what the provider wrote with what the caller can prove.</p>
+<div id="steps" role="group" aria-label="Replay through this step"></div>
+<section aria-live="polite"><div class="tag" id="stage">Loading local trace</div>
+<h2 id="title"></h2><p id="note"></p><div id="cards"></div></section>
+<div class="row"><button id="next" hidden>Next request</button><a id="download" hidden download="once-ticket-replay.json">Download trace (JSON)</a></div>
+<footer><strong>How to read the replay</strong>
+<p>This is a replay of a synthetic test with SDK 0.1.25. The browser sends no tickets. A fresh process handles each request. The native model retains receipts and rejects changed payloads. ONCE uses a shared local ledger without provider keys or a lookup API. Counts are cumulative.</p>
+<p>Prefer native keys when they cover the operation. If an outcome stays unknown, retain the original identity and check authoritative provider records before deciding what to do.</p>
+<a href="https://github.com/stringsofthemind-oss/once/tree/main/examples/retry-safety-test">Reproduce the test</a> &middot;
+<a href="https://github.com/stringsofthemind-oss/once/issues/267">Share a redacted result</a>
+</footer></main><script src="./replay.js"></script></body></html>
