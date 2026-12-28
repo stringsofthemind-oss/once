@@ -33,6 +33,13 @@ try {
   }
 
   const { tools } = await client.listTools();
+  for (const tool of tools) {
+    for (const [name, schema] of Object.entries(tool.inputSchema.properties ?? {})) {
+      if (!schema.description?.trim()) {
+        throw new Error(`Missing input description for ${tool.name}.${name}`);
+      }
+    }
+  }
   const names = tools.map(tool => tool.name).sort();
 
   for (const expected of expectedTools) {
