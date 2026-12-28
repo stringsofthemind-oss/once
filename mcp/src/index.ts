@@ -452,7 +452,7 @@ function createServer(): McpServer {
         // The SDK is pinned. A zero exit alone must not turn a local-only CLI
         // result into Cloud verification if its behavior changes or falls back.
         const cloudVerified = cloudRun !== null && cloudRun.exitCode === 0 && !cloudRun.timedOut &&
-          ["HOSTED CONNECTION", "V Once API reachable", "V API key accepted", "V Truth endpoint working", "V Safety probe passed"]
+          ["HOSTED CONNECTION", "✓ Once API reachable", "✓ API key accepted", "✓ Truth endpoint working", "✓ Safety probe passed"]
             .every(marker => cloudRun.stdout.includes(marker));
         const ok = local.structuredContent.ok && (!cloudConfigured || cloudVerified);
         const cloudStatus = !cloudConfigured ? "unconfigured" : cloudVerified ? "verified" : "failed";
