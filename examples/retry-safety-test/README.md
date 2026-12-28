@@ -36,3 +36,23 @@ The fake provider records each callback as a distinct effect and throws `ACK_LOS
 After installing dependencies, run the same command in a PR job. Both a duplicate and an inconclusive run produce a nonzero exit code. Save the JSON output if you want a record for the next change to your workflow.
 
 For the pilot, record minutes to the first result, any step that needed help, and whether you actually added the command to CI. Post a short redacted result in the [existing evaluation thread](https://github.com/stringsofthemind-oss/once/issues/267).
+
+## Compare three retry strategies
+
+Run `npm test --prefix examples/retry-safety-test` after installation.
+The comparison uses four fresh processes per strategy. A ticket is committed
+but its reply is lost. The caller repeats the request, changes the title under
+the same ID, then requests a separate ticket with the original title and a new ID.
+
+| Strategy | Provider calls | Tickets created | Replay | Changed title |
+| --- | ---: | ---: | --- | --- |
+| Blind retry (negative control) | 4 | 4 | Duplicate | Additional write |
+| Simulated native key | 4 | 2 | Original receipt | Conflict |
+| ONCE with no provider key | 2 | 2 | UNKNOWN | Conflict |
+
+A green test means the observed behaviour matches the table, including the
+deliberate failure of the negative control. All three must create the distinct
+second ticket. Prefer durable native keys when they cover the operation.
+ONCE blocks replay here but cannot recover the first receipt without
+authoritative provider evidence. This sequential fixture does not test
+concurrent calls, key expiry, real providers or independent adoption.
