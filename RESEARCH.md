@@ -39,3 +39,68 @@ The public implementation and evidence labs are maintained in this repository. R
 - selective Gateway `DIRECT / PROTECT / BLOCK` routing.
 
 See the main [README](./README.md) and [automatic Connect guide](./docs/CONNECT_AUTO.md) for current implementation boundaries.
+
+## ONCE II | Reproduction and reporting
+
+- [Methods manuscript, 3 December 2026](https://doi.org/10.5281/zenodo.24779184)
+- [Public OSF registration](https://osf.io/w6kq2/) and [registered attachment](https://osf.io/download/8da52/)
+- [Local retry pilot](./examples/retry-safety-test/README.md)
+- [Independent evaluation thread](https://github.com/stringsofthemind-oss/once/issues/267)
+
+### Methods update for the next manuscript revision
+
+The Open Science Framework registered the ONCE II protocol on 3 December
+2026 at 10:33 UTC. The registration is public. The attached file
+`ONCE-II-OSF-protocol-for-review.md` has SHA-256
+`50f5f34092691626e67004afb5da8e10879f5f27539a91043d1ec4b6b6846aff`.
+The public registration establishes the protocol date. It does not establish
+when every implementation component was frozen. The designated public
+randomness round was scheduled for 15 December 2026, which has passed.
+No confirmatory results are reported here.
+
+### What to replicate
+
+Use an isolated provider with a journal under its own control. Give A and B
+different authorized IDs but identical payloads. Lose A's acknowledgement
+after commit. Separately terminate the worker after commit. Compare a blind
+retry, a durable stop on ambiguity and ONCE under declared capabilities.
+Keep an additional native-key control separate. Record key retention, lookup
+authority, state lifetime and which process can write each journal.
+A receipt for A must never confirm B. Check commits after the response
+deadline through the end of the observation window.
+
+The four-request ticket example exercises a different sequence, including
+a changed title. It demonstrates failure modes. It cannot estimate either
+registered effect size. A replicated fixture, a custom integration and a
+deployment are three distinct kinds of evidence.
+
+### Reporting checklist
+
+1. Locate dated evidence for the pre-registration versions of the runner,
+   scorer, generator, exclusions, environment and analysis before treating
+   any schedule as held out. Never substitute today's hashes for historical
+   evidence. Document deviations. If the original freeze cannot be supported,
+   keep those analyses exploratory and register a new prospective design
+   with a future randomness source before collecting fresh observations.
+2. Report every paired block by stratum. Retain valid timeouts and unresolved
+   outcomes. Keep missing records distinct from observed failures. Account
+   for any reserve use with the original record and instrumentation evidence.
+3. For duplicate commits report both discordant cell counts for ONCE and
+   blind retry. For safe, timely completion of both intents do the same for
+   ONCE and durable stop. Report paired differences, uncertainty and the four
+   adjusted tests specified in the study plan. Include null and adverse results.
+4. Archive redacted event traces, receipt ownership, manifest, analysis code
+   and exact reproduction commands. Verify the archived files from a clean
+   environment before adding an availability statement.
+5. Confirm human authorship, project interests, funding and AI assistance
+   with the author before submission. Keep the December draft and this
+   reporting note distinct from peer review or acceptance.
+
+### Volunteer replication brief
+
+Can you reproduce a duplicate or a wrong receipt after a lost response?
+Run the [local pilot](./examples/retry-safety-test/README.md) with fake
+tickets only. Please share the revision, runtime, first point of friction,
+calls, provider commits and returned receipt IDs in the existing evaluation
+thread. Disagreements and inconclusive results are useful. No credentials,
+production logs or personal data are required.
